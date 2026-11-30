@@ -46,6 +46,11 @@ input[type=search]{background:#fff;margin-bottom:8px}
 .etat.ok{background:#e8f5ec;border:1px solid #b7dfc4}.etat.todo{background:#fff6d6;border:1px solid #f0d77a}
 textarea{width:100%;min-height:120px;padding:8px;border:1px solid var(--line);border-radius:8px;font-family:monospace;font-size:12px}
 #msg{margin-top:8px;font-size:13px}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:#1c2430;color:#fff;padding:10px 14px;display:none;gap:10px;align-items:center;justify-content:space-between;z-index:20;box-shadow:0 -2px 10px rgba(0,0,0,.2)}
+.savebar.on{display:flex}.savebar .btn{background:var(--ok);font-size:15px;padding:10px 18px}.savebar .btn.sec{background:#3b4656;color:#fff}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;display:none;z-index:30}
+.btn.save{background:var(--ok)}
+body.dirty main{padding-bottom:80px}
 footer{text-align:center;color:var(--mute);font-size:11px;padding:16px}
 </style>
 </head>
@@ -84,7 +89,7 @@ footer{text-align:center;color:var(--mute);font-size:11px;padding:16px}
     <div class="grid"><div><label>Date de la séance</label><input type="date" id="dSeance"></div></div>
     <p class="muted" style="margin-top:12px"><b>A. Coller</b> : sur brvm.org (Marchés › Cours des actions), sélectionnez le tableau, copiez-le et collez-le ici. Vous pouvez aussi coller des lignes « Symbole;Cours;Volume ».</p>
     <textarea id="taColle" placeholder="ABJC	SERVAIR ABIDJAN	4 331	2 400	2 590	2 400	-7,34&#10;ou&#10;CBIBF;25800;607"></textarea>
-    <div class="btns"><button class="btn" id="bColle">Appliquer les cours collés</button></div>
+    <div class="btns"><button class="btn" id="bColle">Appliquer les cours collés</button><button class="btn save" data-save>ENREGISTRER</button></div>
     <p class="muted" style="margin-top:12px"><b>B. Importer un fichier</b> : le modèle CSV rempli dans Excel, ou le fichier <code>cours.json</code>.</p>
     <div class="btns">
       <button class="btn sec" id="bModele">Télécharger le modèle CSV</button>
@@ -94,11 +99,12 @@ footer{text-align:center;color:var(--mute);font-size:11px;padding:16px}
     <div id="msg"></div>
   </div>
   <div class="card"><h2>Toutes les données</h2>
-    <p class="muted">Modifiez les cours et volumes après chaque séance, les dividendes et PER après les assemblées générales. « Cours 31/12 » est facultatif : il active le critère Momentum. Vos modifications sont gardées dans ce navigateur.</p>
+    <p class="muted">Modifiez les cours et volumes après chaque séance, les dividendes et PER après les assemblées générales. « Cours 31/12 » est facultatif : il active le critère Momentum. Après vos modifications, cliquez sur <b>ENREGISTRER</b> pour les garder dans ce navigateur.</p>
     <input type="search" id="q" placeholder="Rechercher un symbole ou une société…">
     <div class="tw"><table id="tDon"></table></div>
     <div class="btns">
-      <button class="btn" id="bExp">Exporter (JSON)</button>
+      <button class="btn save" data-save>ENREGISTRER</button>
+      <button class="btn sec" id="bExp">Exporter (JSON)</button>
       <label class="btn sec" style="margin:0">Importer (JSON)<input type="file" id="fImp" accept=".json" hidden></label>
       <button class="btn sec" id="bCsv">Exporter le classement (CSV)</button>
       <button class="btn sec" id="bReset">Revenir aux données d'origine</button>
@@ -109,7 +115,7 @@ footer{text-align:center;color:var(--mute);font-size:11px;padding:16px}
   <div class="card"><h2>Budget et frais</h2><div class="grid" id="pBud"></div></div>
   <div class="card"><h2>Poids des critères</h2><div class="grid" id="pW"></div><p id="wSum" class="muted"></p></div>
   <div class="card"><h2>Filtres d'exclusion</h2><div class="grid" id="pF"></div>
-    <div class="btns"><button class="btn sec" id="bPar">Paramètres par défaut</button></div></div>
+    <div class="btns"><button class="btn save" data-save>ENREGISTRER</button><button class="btn sec" id="bPar">Paramètres par défaut</button></div></div>
 </section>
 
 <section id="aide">
@@ -140,6 +146,8 @@ footer{text-align:center;color:var(--mute);font-size:11px;padding:16px}
 </main>
 <footer>Screener BRVM · données du <span id="dt"></span></footer>
 
+<div class="savebar" id="saveBar"><span>⚠ Modifications non enregistrées</span><span style="display:flex;gap:8px"><button class="btn sec" id="bAnnul">Annuler</button><button class="btn" id="bSave">ENREGISTRER</button></span></div>
+<div class="toast" id="toast">✓ Enregistré</div>
 <script>
 const DATA0 = [{"s": "ABJC", "n": "Servair Abidjan", "p": "CI", "sec": "Transport", "c": 2400, "v": 4331, "d": 201.52, "per": 19.68, "x": false, "note": "", "ref": null}, {"s": "BBGC", "n": "Bridge Bank Group", "p": "CI", "sec": "Banque", "c": 7600, "v": 10928, "d": null, "per": 13.97, "x": false, "note": "Dividende non publié", "ref": null}, {"s": "BICB", "n": "BIIC Bénin", "p": "BJ", "sec": "Banque", "c": 7050, "v": 1310, "d": 254.6, "per": 11.24, "x": false, "note": "", "ref": null}, {"s": "BICC", "n": "BICI CI", "p": "CI", "sec": "Banque", "c": 28200, "v": 818, "d": 1157.2, "per": 12.87, "x": false, "note": "", "ref": null}, {"s": "BNBC", "n": "Bernabé CI", "p": "CI", "sec": "Distribution", "c": 1645, "v": 93, "d": 150, "per": 488.23, "x": false, "note": "PER aberrant (bénéfice très faible)", "ref": null}, {"s": "BOAB", "n": "BOA Bénin", "p": "BJ", "sec": "Banque", "c": 8150, "v": 1941, "d": 585, "per": 16.44, "x": false, "note": "", "ref": null}, {"s": "BOABF", "n": "BOA Burkina Faso", "p": "BF", "sec": "Banque", "c": 7310, "v": 5844, "d": 397, "per": 16.71, "x": false, "note": "", "ref": null}, {"s": "BOAC", "n": "BOA Côte d'Ivoire", "p": "CI", "sec": "Banque", "c": 10525, "v": 8365, "d": 597.53, "per": 11.85, "x": false, "note": "", "ref": null}, {"s": "BOAM", "n": "BOA Mali", "p": "ML", "sec": "Banque", "c": 5205, "v": 1381, "d": 305.04, "per": 12.89, "x": false, "note": "", "ref": null}, {"s": "BOAN", "n": "BOA Niger", "p": "NE", "sec": "Banque", "c": 4495, "v": 3383, "d": 209.25, "per": 228.45, "x": false, "note": "PER aberrant", "ref": null}, {"s": "BOAS", "n": "BOA Sénégal", "p": "SN", "sec": "Banque", "c": 7455, "v": 5330, "d": 450, "per": 12.25, "x": false, "note": "", "ref": null}, {"s": "CABC", "n": "Sicable CI", "p": "CI", "sec": "Industrie", "c": 2490, "v": 475, "d": 152.02, "per": 10.24, "x": false, "note": "", "ref": null}, {"s": "CBIBF", "n": "Coris Bank International", "p": "BF", "sec": "Banque", "c": 24000, "v": 1048, "d": 900, "per": 11.73, "x": false, "note": "", "ref": null}, {"s": "CFAC", "n": "CFAO Motors CI", "p": "CI", "sec": "Distribution", "c": 1100, "v": 1991, "d": 55.44, "per": 23.7, "x": false, "note": "", "ref": null}, {"s": "CIEC", "n": "CIE CI", "p": "CI", "sec": "Services publics", "c": 4230, "v": 4895, "d": 205.92, "per": 18.05, "x": false, "note": "", "ref": null}, {"s": "ECOC", "n": "Ecobank CI", "p": "CI", "sec": "Banque", "c": 13900, "v": 1916, "d": 781.44, "per": 12.05, "x": false, "note": "", "ref": null}, {"s": "ETIT", "n": "Ecobank Transnational", "p": "TG", "sec": "Banque", "c": 50, "v": 676857, "d": 0.92, "per": 2.62, "x": false, "note": "", "ref": null}, {"s": "FTSC", "n": "Filtisac CI", "p": "CI", "sec": "Industrie", "c": 1370, "v": 931, "d": 1726.56, "per": 41.47, "x": true, "note": "Dividende exceptionnel non récurrent", "ref": null}, {"s": "LNBB", "n": "Loterie Nationale du Bénin", "p": "BJ", "sec": "Consommation", "c": 3890, "v": 5452, "d": 164.17, "per": 16.83, "x": false, "note": "", "ref": null}, {"s": "NEIC", "n": "NEI-CEDA CI", "p": "CI", "sec": "Consommation", "c": 1780, "v": 253, "d": 140.4, "per": 11.16, "x": false, "note": "", "ref": null}, {"s": "NSBC", "n": "NSIA Banque CI", "p": "CI", "sec": "Banque", "c": 15995, "v": 2222, "d": 675.98, "per": 9.72, "x": false, "note": "", "ref": null}, {"s": "NTLC", "n": "Nestlé CI", "p": "CI", "sec": "Consommation", "c": 11800, "v": 643, "d": 369.6, "per": 14.13, "x": false, "note": "", "ref": null}, {"s": "ONTBF", "n": "Onatel BF", "p": "BF", "sec": "Télécoms", "c": 2950, "v": 4445, "d": 145.32, "per": 13.82, "x": false, "note": "", "ref": null}, {"s": "ORAC", "n": "Orange CI", "p": "CI", "sec": "Télécoms", "c": 17990, "v": 921, "d": 704, "per": 16.15, "x": false, "note": "", "ref": null}, {"s": "ORGT", "n": "Oragroup", "p": "TG", "sec": "Banque", "c": 2310, "v": 3083, "d": 59.52, "per": 7.41, "x": false, "note": "", "ref": null}, {"s": "PALC", "n": "Palm CI", "p": "CI", "sec": "Agriculture", "c": 7350, "v": 1155, "d": 441.04, "per": 7.33, "x": false, "note": "", "ref": null}, {"s": "PRSC", "n": "Tractafric Motors CI", "p": "CI", "sec": "Distribution", "c": 3450, "v": 1003, "d": 183.92, "per": 14.92, "x": false, "note": "", "ref": null}, {"s": "SAFC", "n": "SAFCA CI", "p": "CI", "sec": "Finance", "c": 3115, "v": 7485, "d": 23.04, "per": 52.75, "x": false, "note": "", "ref": null}, {"s": "SCRC", "n": "Sucrivoire CI", "p": "CI", "sec": "Agriculture", "c": 1420, "v": 23019, "d": 40.5, "per": null, "x": false, "note": "PER non disponible", "ref": null}, {"s": "SDCC", "n": "SODECI CI", "p": "CI", "sec": "Services publics", "c": 10150, "v": 924, "d": 462, "per": 15.53, "x": false, "note": "", "ref": null}, {"s": "SDSC", "n": "AGL CI", "p": "CI", "sec": "Transport", "c": 2755, "v": 12007, "d": 92, "per": 191.05, "x": false, "note": "PER aberrant", "ref": null}, {"s": "SEMC", "n": "Eviosys Packaging CI", "p": "CI", "sec": "Industrie", "c": 1495, "v": 0, "d": 14, "per": 37.21, "x": false, "note": "Aucun échange", "ref": null}, {"s": "SGBC", "n": "Société Générale CI", "p": "CI", "sec": "Banque", "c": 36200, "v": 2039, "d": 2298.75, "per": 11.11, "x": false, "note": "", "ref": null}, {"s": "SHEC", "n": "Vivo Energy CI", "p": "CI", "sec": "Distribution", "c": 1780, "v": 6635, "d": 85.07, "per": 18.6, "x": false, "note": "", "ref": null}, {"s": "SIBC", "n": "Société Ivoirienne de Banque", "p": "CI", "sec": "Banque", "c": 7115, "v": 11064, "d": 374, "per": 12.8, "x": false, "note": "", "ref": null}, {"s": "SICC", "n": "SICOR CI", "p": "CI", "sec": "Agriculture", "c": 8400, "v": 0, "d": 1919, "per": null, "x": true, "note": "Aucun échange, dividende non vérifié", "ref": null}, {"s": "SIVC", "n": "Erium CI", "p": "CI", "sec": "Industrie", "c": 1365, "v": 922, "d": 63, "per": 66.49, "x": false, "note": "", "ref": null}, {"s": "SLBC", "n": "Solibra CI", "p": "CI", "sec": "Consommation", "c": 35000, "v": 218, "d": 1871.76, "per": 12.58, "x": false, "note": "", "ref": null}, {"s": "SMBC", "n": "SMB CI", "p": "CI", "sec": "Industrie", "c": 17320, "v": 1212, "d": 704, "per": 10.33, "x": false, "note": "", "ref": null}, {"s": "SNTS", "n": "Sonatel", "p": "SN", "sec": "Télécoms", "c": 3575, "v": 98876, "d": 174, "per": 8.64, "x": false, "note": "Cours après division du titre", "ref": null}, {"s": "SOGC", "n": "SOGB CI", "p": "CI", "sec": "Agriculture", "c": 7230, "v": 624, "d": 501.6, "per": 12.5, "x": false, "note": "", "ref": null}, {"s": "SPHC", "n": "SAPH CI", "p": "CI", "sec": "Agriculture", "c": 7600, "v": 2111, "d": 430.32, "per": 7.78, "x": false, "note": "", "ref": null}, {"s": "STAC", "n": "SETAO CI", "p": "CI", "sec": "BTP", "c": 2390, "v": 2927, "d": 66.15, "per": null, "x": false, "note": "PER non disponible", "ref": null}, {"s": "STBC", "n": "SITAB CI", "p": "CI", "sec": "Consommation", "c": 20000, "v": 447, "d": 1707.2, "per": 9.85, "x": false, "note": "", "ref": null}, {"s": "TTLC", "n": "TotalEnergies Marketing CI", "p": "CI", "sec": "Distribution", "c": 2900, "v": 1443, "d": 139.77, "per": 20.09, "x": false, "note": "", "ref": null}, {"s": "TTLS", "n": "TotalEnergies Marketing SN", "p": "SN", "sec": "Distribution", "c": 3315, "v": 4081, "d": 176.65, "per": 15.93, "x": false, "note": "", "ref": null}, {"s": "UNLC", "n": "Unilever CI", "p": "CI", "sec": "Consommation", "c": 38850, "v": 8, "d": 1233, "per": 557.17, "x": false, "note": "PER aberrant, quasi pas d'échanges", "ref": null}, {"s": "UNXC", "n": "Uniwax CI", "p": "CI", "sec": "Industrie", "c": 1700, "v": 7679, "d": 60.75, "per": null, "x": false, "note": "PER non disponible", "ref": null}];
 const DATE0 = "27/11/2026";
@@ -155,6 +163,14 @@ let data = st.data || JSON.parse(JSON.stringify(DATA0));
 let par = Object.assign({}, PAR0, st.par || {});
 let dateD = st.date || DATE0;
 const save = () => store.set({data, par, date: dateD, autoDate: st.autoDate, source: st.source});
+let dirty = false;
+function markDirty(){ dirty = true; document.getElementById("saveBar").classList.add("on"); document.body.classList.add("dirty"); }
+function enregistrer(){
+  save(); dirty = false;
+  document.getElementById("saveBar").classList.remove("on"); document.body.classList.remove("dirty");
+  const ts=document.getElementById("toast"); ts.style.display="block"; setTimeout(()=>ts.style.display="none",1800);
+}
+window.addEventListener("beforeunload", e=>{ if(dirty){ e.preventDefault(); e.returnValue=""; } });
 
 const fmt = (x,d=0) => (x==null||isNaN(x)) ? "—" : x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct = (x,d=1) => (x==null||isNaN(x)) ? "—" : (x*100).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d})+" %";
@@ -264,16 +280,16 @@ document.getElementById("tDon").addEventListener("change",e=>{
   const t=e.target, i=+t.dataset.i, k=t.dataset.k; if(isNaN(i)) return;
   data[i][k] = k==="x" ? t.checked : num(t.value);
   if ((k==="c"||k==="v") && typeof dateSaisie==="function" && dateSaisie()){ dateD=dateSaisie(); st.source="manuel"; }
-  save(); const {el,ex}=compute(); render();
+  markDirty(); const {el,ex}=compute(); render();
 });
 document.getElementById("q").addEventListener("input",renderData);
 document.getElementById("par").addEventListener("change",e=>{
   const k=e.target.dataset.p; if(!k) return;
   let v=num(e.target.value); if(v==null||isNaN(v)) return;
-  par[k] = k==="frais" ? v/100 : v; save(); wsum(); render();
+  par[k] = k==="frais" ? v/100 : v; markDirty(); wsum(); render();
 });
-document.getElementById("bPar").onclick=()=>{par={...PAR0};save();renderPar();render()};
-document.getElementById("bReset").onclick=()=>{ if(confirm("Effacer vos modifications et revenir aux données du "+DATE0+" ?")){data=JSON.parse(JSON.stringify(DATA0));dateD=DATE0;st.autoDate=null;st.source=null;save();render();location.reload()} };
+document.getElementById("bPar").onclick=()=>{par={...PAR0};markDirty();renderPar();render()};
+document.getElementById("bReset").onclick=()=>{ if(confirm("Effacer vos modifications et revenir aux données du "+DATE0+" ?")){data=JSON.parse(JSON.stringify(DATA0));dateD=DATE0;st.autoDate=null;st.source=null;dirty=false;save();location.reload()} };
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 document.getElementById("bExp").onclick=()=>{
   const d=prompt("Date des données (ex. 04/12/2026) :", dateD); if(d) {dateD=d; save(); render()}
@@ -281,7 +297,7 @@ document.getElementById("bExp").onclick=()=>{
 };
 document.getElementById("fImp").onchange=e=>{
   const f=e.target.files[0]; if(!f) return;
-  f.text().then(t=>{try{const o=JSON.parse(t); if(!Array.isArray(o.data)) throw 0; data=o.data; dateD=o.date||dateD; save(); render(); alert("Données importées ("+data.length+" titres).")}catch(_){alert("Fichier invalide.")}});
+  f.text().then(t=>{try{const o=JSON.parse(t); if(!Array.isArray(o.data)) throw 0; data=o.data; dateD=o.date||dateD; markDirty(); render(); alert("Données importées ("+data.length+" titres).")}catch(_){alert("Fichier invalide.")}});
 };
 document.getElementById("bCsv").onclick=()=>{
   const {el}=compute();
@@ -302,7 +318,7 @@ function appliquerCours(map, date, source){
     if (r){ if(o.c>0){r.c=o.c; maj++} if(o.v!=null && !isNaN(o.v)) r.v=o.v; }
     else if (o.c>0){ data.push({s:sym,n:o.nom||sym,p:"",sec:"",c:o.c,v:o.v||0,d:null,per:null,x:false,note:"Nouveau titre : compléter dividende et PER",ref:null}); nouveaux.push(sym); }
   }
-  if (date) dateD = date; st.source = source; save(); render();
+  if (date) dateD = date; st.source = source; if (source==="auto" && !dirty) save(); else markDirty(); render();
   return {maj, nouveaux};
 }
 
@@ -354,7 +370,7 @@ document.getElementById("fCours").onchange=e=>{
       if (/\.json$/i.test(f.name)){
         const o=JSON.parse(t);
         if (o.cours){ const r=appliquerCours(o.cours,o.date||dateSaisie(),"manuel"); return msg("✓ "+compte(r)); }
-        if (Array.isArray(o.data)){ data=o.data; dateD=o.date||dateD; save(); render(); return msg("✓ Sauvegarde complète importée ("+data.length+" titres)"); }
+        if (Array.isArray(o.data)){ data=o.data; dateD=o.date||dateD; markDirty(); render(); return msg("✓ Sauvegarde complète importée ("+data.length+" titres)"); }
         throw 0;
       }
       const map=lireTexte(t.replace(/^\ufeff/,""));
@@ -373,6 +389,9 @@ fetch("data/cours.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>
   if (j.date!==st.autoDate && (!dl_ || dj>=dl_)){ st.autoDate=j.date; appliquerCours(j.cours,j.date,"auto"); }
 }).catch(()=>{}).finally(bandeau);
 (()=>{const v=dernierVendredi(); document.getElementById("dSeance").value=v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");})();
+document.getElementById("bSave").onclick=enregistrer;
+document.querySelectorAll("[data-save]").forEach(b=>b.onclick=enregistrer);
+document.getElementById("bAnnul").onclick=()=>{ if(confirm("Annuler les modifications non enregistrées ?")){ dirty=false; location.reload(); } };
 renderPar(); render(); bandeau();
 </script>
 </body>
