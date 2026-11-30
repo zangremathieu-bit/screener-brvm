@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screener BRVM</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2430;--mute:#6b7685;--line:#e3e7ee;--pri:#1f4e78;--ok:#1a8f4a;--bad:#c0392b;--hi:#e8f5ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--pri);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:18px}
+header p{margin:4px 0 0;font-size:12px;opacity:.85}
+nav{display:flex;gap:4px;padding:8px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{flex:1;min-width:max-content;border:0;background:#eef2f7;color:var(--ink);padding:9px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+nav button.on{background:var(--pri);color:#fff}
+main{padding:12px;max-width:1100px;margin:auto}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .l{font-size:12px;color:var(--mute)}.kpi .v{font-size:20px;font-weight:700;margin-top:4px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f0f3f8;text-align:left;padding:8px 6px;font-size:12px;color:var(--mute);white-space:nowrap;position:sticky;top:0}
+td{padding:7px 6px;border-top:1px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.top td{background:var(--hi);font-weight:600}
+tr.ex td{color:#a0a8b3}
+.bar{height:6px;background:#eef2f7;border-radius:3px;min-width:60px}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fffbe6}
+td input{width:90px;padding:5px;font-size:13px}
+.warn{color:var(--bad);font-weight:600;font-size:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:0;background:var(--pri);color:#fff;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer}
+.btn.sec{background:#eef2f7;color:var(--ink)}
+.muted{color:var(--mute);font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:6px;background:#fdecea;color:var(--bad)}
+input[type=search]{background:#fff;margin-bottom:8px}
+@media(max-width:600px){.hm{display:none}td,th{padding:6px 4px}}
+.etat{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.etat.ok{background:#e8f5ec;border:1px solid #b7dfc4}.etat.todo{background:#fff6d6;border:1px solid #f0d77a}
+textarea{width:100%;min-height:120px;padding:8px;border:1px solid var(--line);border-radius:8px;font-family:monospace;font-size:12px}
+#msg{margin-top:8px;font-size:13px}
+footer{text-align:center;color:var(--mute);font-size:11px;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Screener BRVM</h1>
+  <p id="sub">Classement multi-critères des actions – aide à la décision, pas un conseil en investissement</p>
+</header>
+<nav>
+  <button data-t="cls" class="on">Classement</button>
+  <button data-t="ptf">Portefeuille</button>
+  <button data-t="don">Données</button>
+  <button data-t="par">Paramètres</button>
+  <button data-t="aide">Aide</button>
+</nav>
+<main>
+<div id="etat" class="etat"></div>
+
+<section id="cls" class="on">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2>Titres éligibles, du meilleur au moins bon</h2>
+    <div class="tw"><table id="tCls"></table></div></div>
+  <div class="card"><h2>Titres exclus</h2><div class="tw"><table id="tEx"></table></div></div>
+</section>
+
+<section id="ptf">
+  <div class="kpis" id="kpisP"></div>
+  <div class="card"><h2>Portefeuille modèle (répartition égale)</h2>
+    <div class="tw"><table id="tPtf"></table></div>
+    <p class="muted">Dividende attendu = dernier dividende net versé × nombre d'actions. Une ligne à 0 action signifie que le cours dépasse l'enveloppe : réduisez le nombre de titres ou augmentez le budget.</p></div>
+</section>
+
+<section id="don">
+  <div class="card" id="majCard"><h2>Mise à jour du lundi – cours de la semaine</h2>
+    <p class="muted">Si la mise à jour automatique n'a pas fonctionné, choisissez <b>une</b> des méthodes ci-dessous. Seuls le cours et le volume sont modifiés.</p>
+    <div class="grid"><div><label>Date de la séance</label><input type="date" id="dSeance"></div></div>
+    <p class="muted" style="margin-top:12px"><b>A. Coller</b> : sur brvm.org (Marchés › Cours des actions), sélectionnez le tableau, copiez-le et collez-le ici. Vous pouvez aussi coller des lignes « Symbole;Cours;Volume ».</p>
+    <textarea id="taColle" placeholder="ABJC	SERVAIR ABIDJAN	4 331	2 400	2 590	2 400	-7,34&#10;ou&#10;CBIBF;25800;607"></textarea>
+    <div class="btns"><button class="btn" id="bColle">Appliquer les cours collés</button></div>
+    <p class="muted" style="margin-top:12px"><b>B. Importer un fichier</b> : le modèle CSV rempli dans Excel, ou le fichier <code>cours.json</code>.</p>
+    <div class="btns">
+      <button class="btn sec" id="bModele">Télécharger le modèle CSV</button>
+      <label class="btn" style="margin:0">Importer le fichier<input type="file" id="fCours" accept=".csv,.txt,.json" hidden></label>
+    </div>
+    <p class="muted" style="margin-top:12px"><b>C. Saisir à la main</b> : modifiez les colonnes Cours et Volume dans le tableau ci-dessous, en vérifiant d'abord la date de séance ci-dessus (pré-remplie avec le dernier vendredi).</p>
+    <div id="msg"></div>
+  </div>
+  <div class="card"><h2>Toutes les données</h2>
+    <p class="muted">Modifiez les cours et volumes après chaque séance, les dividendes et PER après les assemblées générales. « Cours 31/12 » est facultatif : il active le critère Momentum. Vos modifications sont gardées dans ce navigateur.</p>
+    <input type="search" id="q" placeholder="Rechercher un symbole ou une société…">
+    <div class="tw"><table id="tDon"></table></div>
+    <div class="btns">
+      <button class="btn" id="bExp">Exporter (JSON)</button>
+      <label class="btn sec" style="margin:0">Importer (JSON)<input type="file" id="fImp" accept=".json" hidden></label>
+      <button class="btn sec" id="bCsv">Exporter le classement (CSV)</button>
+      <button class="btn sec" id="bReset">Revenir aux données d'origine</button>
+    </div></div>
+</section>
+
+<section id="par">
+  <div class="card"><h2>Budget et frais</h2><div class="grid" id="pBud"></div></div>
+  <div class="card"><h2>Poids des critères</h2><div class="grid" id="pW"></div><p id="wSum" class="muted"></p></div>
+  <div class="card"><h2>Filtres d'exclusion</h2><div class="grid" id="pF"></div>
+    <div class="btns"><button class="btn sec" id="bPar">Paramètres par défaut</button></div></div>
+</section>
+
+<section id="aide">
+  <div class="card"><h2>Comment lire le score</h2>
+  <p>Chaque critère est noté de 0 (pire) à 1 (meilleur) en comparant les titres éligibles entre eux. Le score global est la moyenne pondérée de ces notes.</p>
+  <ul>
+    <li><b>Rendement</b> : dividende net ÷ cours. Plus c'est haut, plus le revenu est élevé.</li>
+    <li><b>Value</b> : PER (cours ÷ bénéfice par action). Plus il est bas, moins l'action est chère.</li>
+    <li><b>Liquidité</b> : cours × volume de la séance. Plus c'est haut, plus il est facile d'acheter et revendre.</li>
+    <li><b>Momentum</b> : hausse depuis le 31/12 (si renseignée). Les titres en hausse ont tendance à continuer à court terme.</li>
+  </ul>
+  <h2>Routine du lundi matin</h2>
+  <ol>
+    <li>Ouvrez la page : les cours de vendredi sont chargés automatiquement (bandeau vert).</li>
+    <li>Si le bandeau est jaune, allez dans <b>Données › Mise à jour du lundi</b> et collez ou importez les cours.</li>
+    <li>Regardez le classement et votre portefeuille. N'achetez ou ne vendez que si un titre a beaucoup changé de rang.</li>
+  </ol>
+  <h2>Bonnes pratiques</h2>
+  <ul>
+    <li>Rééquilibrer 1 à 2 fois par an : chaque opération coûte environ 1,2 % de frais.</li>
+    <li>Le volume d'une seule séance est fragile : regardez le carnet d'ordres avant d'acheter.</li>
+    <li>Sur la BRVM, un cours ne peut varier que de ±7,5 % par séance.</li>
+    <li>Vérifiez les derniers résultats de la société : un dividende élevé avec un bénéfice en baisse peut ne pas se répéter.</li>
+  </ul>
+  <p class="muted">Données initiales : BOC du 27/11/2026 (fluxbourse.com, brvm.org). Cet outil est une aide à la décision et ne constitue pas un conseil en investissement.</p>
+  </div>
+</section>
+</main>
+<footer>Screener BRVM · données du <span id="dt"></span></footer>
+
+<script>
+const DATA0 = [{"s": "ABJC", "n": "Servair Abidjan", "p": "CI", "sec": "Transport", "c": 2400, "v": 4331, "d": 201.52, "per": 19.68, "x": false, "note": "", "ref": null}, {"s": "BBGC", "n": "Bridge Bank Group", "p": "CI", "sec": "Banque", "c": 7600, "v": 10928, "d": null, "per": 13.97, "x": false, "note": "Dividende non publié", "ref": null}, {"s": "BICB", "n": "BIIC Bénin", "p": "BJ", "sec": "Banque", "c": 7050, "v": 1310, "d": 254.6, "per": 11.24, "x": false, "note": "", "ref": null}, {"s": "BICC", "n": "BICI CI", "p": "CI", "sec": "Banque", "c": 28200, "v": 818, "d": 1157.2, "per": 12.87, "x": false, "note": "", "ref": null}, {"s": "BNBC", "n": "Bernabé CI", "p": "CI", "sec": "Distribution", "c": 1645, "v": 93, "d": 150, "per": 488.23, "x": false, "note": "PER aberrant (bénéfice très faible)", "ref": null}, {"s": "BOAB", "n": "BOA Bénin", "p": "BJ", "sec": "Banque", "c": 8150, "v": 1941, "d": 585, "per": 16.44, "x": false, "note": "", "ref": null}, {"s": "BOABF", "n": "BOA Burkina Faso", "p": "BF", "sec": "Banque", "c": 7310, "v": 5844, "d": 397, "per": 16.71, "x": false, "note": "", "ref": null}, {"s": "BOAC", "n": "BOA Côte d'Ivoire", "p": "CI", "sec": "Banque", "c": 10525, "v": 8365, "d": 597.53, "per": 11.85, "x": false, "note": "", "ref": null}, {"s": "BOAM", "n": "BOA Mali", "p": "ML", "sec": "Banque", "c": 5205, "v": 1381, "d": 305.04, "per": 12.89, "x": false, "note": "", "ref": null}, {"s": "BOAN", "n": "BOA Niger", "p": "NE", "sec": "Banque", "c": 4495, "v": 3383, "d": 209.25, "per": 228.45, "x": false, "note": "PER aberrant", "ref": null}, {"s": "BOAS", "n": "BOA Sénégal", "p": "SN", "sec": "Banque", "c": 7455, "v": 5330, "d": 450, "per": 12.25, "x": false, "note": "", "ref": null}, {"s": "CABC", "n": "Sicable CI", "p": "CI", "sec": "Industrie", "c": 2490, "v": 475, "d": 152.02, "per": 10.24, "x": false, "note": "", "ref": null}, {"s": "CBIBF", "n": "Coris Bank International", "p": "BF", "sec": "Banque", "c": 24000, "v": 1048, "d": 900, "per": 11.73, "x": false, "note": "", "ref": null}, {"s": "CFAC", "n": "CFAO Motors CI", "p": "CI", "sec": "Distribution", "c": 1100, "v": 1991, "d": 55.44, "per": 23.7, "x": false, "note": "", "ref": null}, {"s": "CIEC", "n": "CIE CI", "p": "CI", "sec": "Services publics", "c": 4230, "v": 4895, "d": 205.92, "per": 18.05, "x": false, "note": "", "ref": null}, {"s": "ECOC", "n": "Ecobank CI", "p": "CI", "sec": "Banque", "c": 13900, "v": 1916, "d": 781.44, "per": 12.05, "x": false, "note": "", "ref": null}, {"s": "ETIT", "n": "Ecobank Transnational", "p": "TG", "sec": "Banque", "c": 50, "v": 676857, "d": 0.92, "per": 2.62, "x": false, "note": "", "ref": null}, {"s": "FTSC", "n": "Filtisac CI", "p": "CI", "sec": "Industrie", "c": 1370, "v": 931, "d": 1726.56, "per": 41.47, "x": true, "note": "Dividende exceptionnel non récurrent", "ref": null}, {"s": "LNBB", "n": "Loterie Nationale du Bénin", "p": "BJ", "sec": "Consommation", "c": 3890, "v": 5452, "d": 164.17, "per": 16.83, "x": false, "note": "", "ref": null}, {"s": "NEIC", "n": "NEI-CEDA CI", "p": "CI", "sec": "Consommation", "c": 1780, "v": 253, "d": 140.4, "per": 11.16, "x": false, "note": "", "ref": null}, {"s": "NSBC", "n": "NSIA Banque CI", "p": "CI", "sec": "Banque", "c": 15995, "v": 2222, "d": 675.98, "per": 9.72, "x": false, "note": "", "ref": null}, {"s": "NTLC", "n": "Nestlé CI", "p": "CI", "sec": "Consommation", "c": 11800, "v": 643, "d": 369.6, "per": 14.13, "x": false, "note": "", "ref": null}, {"s": "ONTBF", "n": "Onatel BF", "p": "BF", "sec": "Télécoms", "c": 2950, "v": 4445, "d": 145.32, "per": 13.82, "x": false, "note": "", "ref": null}, {"s": "ORAC", "n": "Orange CI", "p": "CI", "sec": "Télécoms", "c": 17990, "v": 921, "d": 704, "per": 16.15, "x": false, "note": "", "ref": null}, {"s": "ORGT", "n": "Oragroup", "p": "TG", "sec": "Banque", "c": 2310, "v": 3083, "d": 59.52, "per": 7.41, "x": false, "note": "", "ref": null}, {"s": "PALC", "n": "Palm CI", "p": "CI", "sec": "Agriculture", "c": 7350, "v": 1155, "d": 441.04, "per": 7.33, "x": false, "note": "", "ref": null}, {"s": "PRSC", "n": "Tractafric Motors CI", "p": "CI", "sec": "Distribution", "c": 3450, "v": 1003, "d": 183.92, "per": 14.92, "x": false, "note": "", "ref": null}, {"s": "SAFC", "n": "SAFCA CI", "p": "CI", "sec": "Finance", "c": 3115, "v": 7485, "d": 23.04, "per": 52.75, "x": false, "note": "", "ref": null}, {"s": "SCRC", "n": "Sucrivoire CI", "p": "CI", "sec": "Agriculture", "c": 1420, "v": 23019, "d": 40.5, "per": null, "x": false, "note": "PER non disponible", "ref": null}, {"s": "SDCC", "n": "SODECI CI", "p": "CI", "sec": "Services publics", "c": 10150, "v": 924, "d": 462, "per": 15.53, "x": false, "note": "", "ref": null}, {"s": "SDSC", "n": "AGL CI", "p": "CI", "sec": "Transport", "c": 2755, "v": 12007, "d": 92, "per": 191.05, "x": false, "note": "PER aberrant", "ref": null}, {"s": "SEMC", "n": "Eviosys Packaging CI", "p": "CI", "sec": "Industrie", "c": 1495, "v": 0, "d": 14, "per": 37.21, "x": false, "note": "Aucun échange", "ref": null}, {"s": "SGBC", "n": "Société Générale CI", "p": "CI", "sec": "Banque", "c": 36200, "v": 2039, "d": 2298.75, "per": 11.11, "x": false, "note": "", "ref": null}, {"s": "SHEC", "n": "Vivo Energy CI", "p": "CI", "sec": "Distribution", "c": 1780, "v": 6635, "d": 85.07, "per": 18.6, "x": false, "note": "", "ref": null}, {"s": "SIBC", "n": "Société Ivoirienne de Banque", "p": "CI", "sec": "Banque", "c": 7115, "v": 11064, "d": 374, "per": 12.8, "x": false, "note": "", "ref": null}, {"s": "SICC", "n": "SICOR CI", "p": "CI", "sec": "Agriculture", "c": 8400, "v": 0, "d": 1919, "per": null, "x": true, "note": "Aucun échange, dividende non vérifié", "ref": null}, {"s": "SIVC", "n": "Erium CI", "p": "CI", "sec": "Industrie", "c": 1365, "v": 922, "d": 63, "per": 66.49, "x": false, "note": "", "ref": null}, {"s": "SLBC", "n": "Solibra CI", "p": "CI", "sec": "Consommation", "c": 35000, "v": 218, "d": 1871.76, "per": 12.58, "x": false, "note": "", "ref": null}, {"s": "SMBC", "n": "SMB CI", "p": "CI", "sec": "Industrie", "c": 17320, "v": 1212, "d": 704, "per": 10.33, "x": false, "note": "", "ref": null}, {"s": "SNTS", "n": "Sonatel", "p": "SN", "sec": "Télécoms", "c": 3575, "v": 98876, "d": 174, "per": 8.64, "x": false, "note": "Cours après division du titre", "ref": null}, {"s": "SOGC", "n": "SOGB CI", "p": "CI", "sec": "Agriculture", "c": 7230, "v": 624, "d": 501.6, "per": 12.5, "x": false, "note": "", "ref": null}, {"s": "SPHC", "n": "SAPH CI", "p": "CI", "sec": "Agriculture", "c": 7600, "v": 2111, "d": 430.32, "per": 7.78, "x": false, "note": "", "ref": null}, {"s": "STAC", "n": "SETAO CI", "p": "CI", "sec": "BTP", "c": 2390, "v": 2927, "d": 66.15, "per": null, "x": false, "note": "PER non disponible", "ref": null}, {"s": "STBC", "n": "SITAB CI", "p": "CI", "sec": "Consommation", "c": 20000, "v": 447, "d": 1707.2, "per": 9.85, "x": false, "note": "", "ref": null}, {"s": "TTLC", "n": "TotalEnergies Marketing CI", "p": "CI", "sec": "Distribution", "c": 2900, "v": 1443, "d": 139.77, "per": 20.09, "x": false, "note": "", "ref": null}, {"s": "TTLS", "n": "TotalEnergies Marketing SN", "p": "SN", "sec": "Distribution", "c": 3315, "v": 4081, "d": 176.65, "per": 15.93, "x": false, "note": "", "ref": null}, {"s": "UNLC", "n": "Unilever CI", "p": "CI", "sec": "Consommation", "c": 38850, "v": 8, "d": 1233, "per": 557.17, "x": false, "note": "PER aberrant, quasi pas d'échanges", "ref": null}, {"s": "UNXC", "n": "Uniwax CI", "p": "CI", "sec": "Industrie", "c": 1700, "v": 7679, "d": 60.75, "per": null, "x": false, "note": "PER non disponible", "ref": null}];
+const DATE0 = "27/11/2026";
+const PAR0 = {budget:250000,n:5,frais:0.012,wR:40,wV:30,wL:20,wM:10,volMin:200,perMax:30,rendMax:15};
+const KEY = "brvm-screener-v1";
+
+const store = {
+  get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},
+  set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+};
+let st = store.get() || {};
+let data = st.data || JSON.parse(JSON.stringify(DATA0));
+let par = Object.assign({}, PAR0, st.par || {});
+let dateD = st.date || DATE0;
+const save = () => store.set({data, par, date: dateD, autoDate: st.autoDate, source: st.source});
+
+const fmt = (x,d=0) => (x==null||isNaN(x)) ? "—" : x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = (x,d=1) => (x==null||isNaN(x)) ? "—" : (x*100).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d})+" %";
+const num = v => (v===""||v==null) ? null : Number(String(v).replace(/\s/g,"").replace(",","."));
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function compute(){
+  const rows = data.map((r,i)=>{
+    const rend = (r.d!=null && r.c>0) ? r.d/r.c : 0;
+    const liq = (r.c||0)*(r.v||0);
+    const mom = (r.ref>0) ? r.c/r.ref-1 : null;
+    let motif = "";
+    if (r.x) motif = "Exclu manuellement";
+    else if ((r.v||0) < par.volMin) motif = "Volume trop faible";
+    else if (r.per==null) motif = "PER inconnu";
+    else if (r.per<=0 || r.per>par.perMax) motif = "PER hors limite";
+    else if (rend > par.rendMax/100) motif = "Rendement suspect";
+    return {...r, i, rend, liq, mom, motif};
+  });
+  const el = rows.filter(r=>!r.motif), n = el.length;
+  const rk = (arr, v, higher=true) => arr.filter(x => higher ? x < v : x > v).length;
+  const R = el.map(r=>r.rend), V = el.map(r=>r.per), Lq = el.map(r=>r.liq);
+  const M = el.filter(r=>r.mom!=null).map(r=>r.mom);
+  el.forEach(r=>{
+    r.nR = n>1 ? rk(R,r.rend)/(n-1) : 0;
+    r.nV = n>1 ? rk(V,r.per,false)/(n-1) : 0;
+    r.nL = n>1 ? rk(Lq,r.liq)/(n-1) : 0;
+    r.nM = (r.mom!=null && M.length>1) ? rk(M,r.mom)/(M.length-1) : null;
+    let num_ = par.wR*r.nR + par.wV*r.nV + par.wL*r.nL, den = par.wR+par.wV+par.wL;
+    if (r.nM!=null){num_ += par.wM*r.nM; den += par.wM}
+    r.score = den ? Math.round(num_/den*1e9)/1e9 : 0;
+  });
+  el.sort((a,b)=> b.score-a.score || b.rend-a.rend);
+  el.forEach((r,k)=>r.rang=k+1);
+  return {el, ex: rows.filter(r=>r.motif)};
+}
+
+function portfolio(el){
+  const k = Math.max(1, Math.min(par.n, el.length)), env = par.budget/k;
+  const lines = el.slice(0,k).map(r=>{
+    const nb = Math.floor(env/(r.c*(1+par.frais)));
+    const cout = nb*r.c*(1+par.frais), div = nb*(r.d||0);
+    return {...r, env, nb, cout, div};
+  });
+  const tc = lines.reduce((s,l)=>s+l.cout,0), td = lines.reduce((s,l)=>s+l.div,0);
+  return {lines, tc, td, reste: par.budget-tc};
+}
+
+function render(){
+  const {el, ex} = compute();
+  const P = portfolio(el);
+  document.getElementById("dt").textContent = dateD;
+  document.getElementById("kpis").innerHTML =
+    kpi("Titres éligibles", el.length+" / "+data.length) +
+    kpi("N°1 du classement", el[0]? el[0].s : "—") +
+    kpi("Rendement moyen top "+par.n, pct(avg(el.slice(0,par.n).map(r=>r.rend)))) +
+    kpi("PER moyen top "+par.n, fmt(avg(el.slice(0,par.n).map(r=>r.per)),1));
+  document.getElementById("tCls").innerHTML =
+    "<tr><th>#</th><th>Symbole</th><th class=hm>Société</th><th class=hm>Secteur</th><th class=n>Cours</th><th class=n>Rendement</th><th class=n>PER</th><th>Score</th></tr>" +
+    el.map(r=>`<tr class="${r.rang<=par.n?'top':''}"><td>${r.rang}</td><td>${esc(r.s)}</td><td class=hm>${esc(r.n)}</td><td class=hm>${esc(r.sec)}</td>
+      <td class=n>${fmt(r.c)}</td><td class=n>${pct(r.rend,2)}</td><td class=n>${fmt(r.per,1)}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class=bar style="flex:1"><i style="width:${r.score*100}%"></i></div>${fmt(r.score,2)}</div></td></tr>`).join("");
+  document.getElementById("tEx").innerHTML =
+    "<tr><th>Symbole</th><th>Société</th><th class=n>Cours</th><th>Motif</th></tr>" +
+    ex.map(r=>`<tr class=ex><td>${esc(r.s)}</td><td>${esc(r.n)}</td><td class=n>${fmt(r.c)}</td><td><span class=tag>${r.motif}</span></td></tr>`).join("");
+  document.getElementById("kpisP").innerHTML =
+    kpi("Budget", fmt(par.budget)+" F") + kpi("Investi (frais inclus)", fmt(P.tc)+" F") +
+    kpi("Reste", fmt(P.reste)+" F") + kpi("Dividendes / an", fmt(P.td)+" F ("+pct(P.tc?P.td/P.tc:0)+")");
+  document.getElementById("tPtf").innerHTML =
+    "<tr><th>#</th><th>Symbole</th><th class=hm>Société</th><th class=n>Cours</th><th class='n hm'>Enveloppe</th><th class=n>Nb actions</th><th class=n>Coût frais inclus</th><th class=n>Dividende / an</th><th class=n>Rendement</th></tr>" +
+    P.lines.map(l=>`<tr><td>${l.rang}</td><td>${esc(l.s)}</td><td class=hm>${esc(l.n)}</td><td class=n>${fmt(l.c)}</td><td class='n hm'>${fmt(l.env)}</td>
+      <td class=n>${l.nb}</td><td class=n>${fmt(l.cout)}</td><td class=n>${fmt(l.div)}</td><td class=n>${pct(l.cout?l.div/l.cout:0)}</td></tr>`).join("") +
+    `<tr class=top><td colspan=3>TOTAL</td><td class=hm></td><td class=hm></td><td></td><td class=n>${fmt(P.tc)}</td><td class=n>${fmt(P.td)}</td><td class=n>${pct(P.tc?P.td/P.tc:0)}</td></tr>`;
+  renderData(); if(document.getElementById('etat').innerHTML) bandeau();
+}
+const avg = a => a.length ? a.reduce((s,x)=>s+(x||0),0)/a.length : null;
+const kpi = (l,v) => `<div class=kpi><div class=l>${l}</div><div class=v>${v}</div></div>`;
+
+function renderData(){
+  const q = (document.getElementById("q").value||"").toLowerCase();
+  const cols = [["c","Cours"],["v","Volume"],["d","Dividende net"],["per","PER"],["ref","Cours 31/12"]];
+  document.getElementById("tDon").innerHTML =
+    "<tr><th>Symbole</th><th>Société</th>"+cols.map(c=>`<th>${c[1]}</th>`).join("")+"<th>Exclure</th><th>Remarque</th></tr>" +
+    data.map((r,i)=>({r,i})).filter(o=>!q || (o.r.s+" "+o.r.n).toLowerCase().includes(q)).map(({r,i})=>
+      `<tr><td><b>${esc(r.s)}</b></td><td>${esc(r.n)}</td>` +
+      cols.map(c=>`<td><input inputmode=decimal data-i=${i} data-k=${c[0]} value="${r[c[0]]??""}"></td>`).join("") +
+      `<td><input type=checkbox data-i=${i} data-k=x ${r.x?"checked":""} style="width:auto"></td><td class=muted>${esc(r.note)}</td></tr>`).join("");
+}
+
+function renderPar(){
+  const f = (k,l,step) => `<div><label>${l}</label><input type=number step=${step} data-p=${k} value="${k==='frais'?par[k]*100:par[k]}"></div>`;
+  document.getElementById("pBud").innerHTML = f("budget","Budget à investir (F)",1000)+f("n","Nombre de titres",1)+f("frais","Frais par achat (%)",0.1);
+  document.getElementById("pW").innerHTML = f("wR","Rendement (%)",5)+f("wV","Value – PER bas (%)",5)+f("wL","Liquidité (%)",5)+f("wM","Momentum (%)",5);
+  document.getElementById("pF").innerHTML = f("volMin","Volume minimum (titres/séance)",50)+f("perMax","PER maximum",1)+f("rendMax","Rendement maximum crédible (%)",1);
+  wsum();
+}
+function wsum(){
+  const s = par.wR+par.wV+par.wL+par.wM;
+  document.getElementById("wSum").innerHTML = s===100 ? "Somme des poids : 100 % ✓" : `<span class=warn>Somme des poids : ${s} % (les notes sont normalisées, mais 100 % est plus lisible)</span>`;
+}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button,section").forEach(e=>e.classList.remove("on"));
+  b.classList.add("on"); document.getElementById(b.dataset.t).classList.add("on");
+});
+document.getElementById("tDon").addEventListener("change",e=>{
+  const t=e.target, i=+t.dataset.i, k=t.dataset.k; if(isNaN(i)) return;
+  data[i][k] = k==="x" ? t.checked : num(t.value);
+  if ((k==="c"||k==="v") && typeof dateSaisie==="function" && dateSaisie()){ dateD=dateSaisie(); st.source="manuel"; }
+  save(); const {el,ex}=compute(); render();
+});
+document.getElementById("q").addEventListener("input",renderData);
+document.getElementById("par").addEventListener("change",e=>{
+  const k=e.target.dataset.p; if(!k) return;
+  let v=num(e.target.value); if(v==null||isNaN(v)) return;
+  par[k] = k==="frais" ? v/100 : v; save(); wsum(); render();
+});
+document.getElementById("bPar").onclick=()=>{par={...PAR0};save();renderPar();render()};
+document.getElementById("bReset").onclick=()=>{ if(confirm("Effacer vos modifications et revenir aux données du "+DATE0+" ?")){data=JSON.parse(JSON.stringify(DATA0));dateD=DATE0;st.autoDate=null;st.source=null;save();render();location.reload()} };
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+document.getElementById("bExp").onclick=()=>{
+  const d=prompt("Date des données (ex. 04/12/2026) :", dateD); if(d) {dateD=d; save(); render()}
+  dl("donnees_brvm.json", JSON.stringify({date:dateD,data},null,1),"application/json");
+};
+document.getElementById("fImp").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{try{const o=JSON.parse(t); if(!Array.isArray(o.data)) throw 0; data=o.data; dateD=o.date||dateD; save(); render(); alert("Données importées ("+data.length+" titres).")}catch(_){alert("Fichier invalide.")}});
+};
+document.getElementById("bCsv").onclick=()=>{
+  const {el}=compute();
+  const l=["Rang;Symbole;Société;Secteur;Cours;Rendement;PER;Score"].concat(el.map(r=>[r.rang,r.s,r.n,r.sec,r.c,(r.rend*100).toFixed(2).replace(".",","),String(r.per).replace(".",","),r.score.toFixed(3).replace(".",",")].join(";")));
+  dl("classement_brvm.csv","﻿"+l.join("\n"),"text/csv");
+};
+
+// ---------- Mise à jour des cours (auto + manuelle)
+const pDate = s => { if(!s) return null; const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return new Date(+m[3],m[2]-1,+m[1]);
+  const i=String(s).match(/(\d{4})-(\d{2})-(\d{2})/); return i? new Date(+i[1],i[2]-1,+i[3]) : null };
+const fDate = d => d.toLocaleDateString("fr-FR");
+function dernierVendredi(){ const d=new Date(); d.setHours(0,0,0,0); const k=(d.getDay()+2)%7; d.setDate(d.getDate()-(k===0&&new Date().getHours()<18?7:k)); return d; }
+
+function appliquerCours(map, date, source){
+  let maj=0; const nouveaux=[];
+  for (const [sym,o] of Object.entries(map)){
+    const r = data.find(x=>x.s===sym);
+    if (r){ if(o.c>0){r.c=o.c; maj++} if(o.v!=null && !isNaN(o.v)) r.v=o.v; }
+    else if (o.c>0){ data.push({s:sym,n:o.nom||sym,p:"",sec:"",c:o.c,v:o.v||0,d:null,per:null,x:false,note:"Nouveau titre : compléter dividende et PER",ref:null}); nouveaux.push(sym); }
+  }
+  if (date) dateD = date; st.source = source; save(); render();
+  return {maj, nouveaux};
+}
+
+function bandeau(){
+  const e=document.getElementById("etat"), d=pDate(dateD), v=dernierVendredi();
+  const aJour = d && d >= v;
+  e.className = "etat " + (aJour?"ok":"todo");
+  e.innerHTML = aJour
+    ? `<span>✓ Cours à jour – séance du <b>${dateD}</b> (${st.source==="auto"?"mise à jour automatique":st.source==="manuel"?"saisie manuelle":"données initiales"})</span>`
+    : `<span>⚠ Cours du <b>${dateD}</b> : mise à jour à faire (dernière séance : ${fDate(v)})</span><button class="btn" id="bGo">Mettre à jour</button>`;
+  const b=document.getElementById("bGo"); if(b) b.onclick=()=>{document.querySelector('nav button[data-t=don]').click(); document.getElementById("majCard").scrollIntoView({behavior:"smooth"})};
+}
+
+function lireTexte(txt){
+  const map={};
+  txt.split(/\r?\n/).forEach(l=>{
+    if(!l.trim()) return;
+    let c = l.includes("\t") ? l.split("\t") : l.split(";");
+    if (c.length<3 && l.includes(",") && !l.includes("\t")) c = l.split(",");
+    c = c.map(x=>x.trim());
+    const sym = (c[0]||"").toUpperCase();
+    if (!/^[A-Z]{3,6}$/.test(sym)) return;
+    let cours, vol;
+    if (c.length>=7){ vol=num(c[2]); cours=num(c[5]); }          // tableau brvm.org
+    else if (c.length>=4){ cours=num(c[2]); vol=num(c[3]); }     // modèle CSV
+    else { cours=num(c[1]); vol=num(c[2]); }                     // Symbole;Cours;Volume
+    if (cours>0) map[sym]={c:cours, v:vol};
+  });
+  return map;
+}
+function dateSaisie(){ const v=document.getElementById("dSeance").value; return v? fDate(pDate(v)) : null; }
+function msg(t,ok=true){ const m=document.getElementById("msg"); m.innerHTML=t; m.style.color= ok?"var(--ok)":"var(--bad)"; }
+function compte(res){ return `${res.maj} titres mis à jour` + (res.nouveaux.length? ` · nouveaux titres ajoutés : ${res.nouveaux.join(", ")}`:"") ; }
+
+document.getElementById("bColle").onclick=()=>{
+  const map=lireTexte(document.getElementById("taColle").value);
+  if(!Object.keys(map).length) return msg("Aucune ligne reconnue. Vérifiez que chaque ligne commence par le symbole (ex. CBIBF).",false);
+  const d=dateSaisie(); if(!d) return msg("Indiquez la date de la séance.",false);
+  const r=appliquerCours(map,d,"manuel"); document.getElementById("taColle").value=""; msg("✓ "+compte(r));
+};
+document.getElementById("bModele").onclick=()=>{
+  const l=["Symbole;Société;Cours;Volume"].concat(data.map(r=>[r.s,r.n,r.c,r.v].join(";")));
+  dl("modele_cours_brvm.csv","\ufeff"+l.join("\n"),"text/csv");
+};
+document.getElementById("fCours").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    try{
+      if (/\.json$/i.test(f.name)){
+        const o=JSON.parse(t);
+        if (o.cours){ const r=appliquerCours(o.cours,o.date||dateSaisie(),"manuel"); return msg("✓ "+compte(r)); }
+        if (Array.isArray(o.data)){ data=o.data; dateD=o.date||dateD; save(); render(); return msg("✓ Sauvegarde complète importée ("+data.length+" titres)"); }
+        throw 0;
+      }
+      const map=lireTexte(t.replace(/^\ufeff/,""));
+      if(!Object.keys(map).length) throw 0;
+      const d=dateSaisie(); if(!d) return msg("Indiquez la date de la séance avant d'importer.",false);
+      msg("✓ "+compte(appliquerCours(map,d,"manuel")));
+    }catch(_){ msg("Fichier non reconnu.",false) }
+    e.target.value="";
+  });
+};
+
+// Chargement automatique du fichier mis à jour par GitHub chaque lundi
+fetch("data/cours.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!j.cours||!j.date) return;
+  const dj=pDate(j.date), dl_=pDate(dateD);
+  if (j.date!==st.autoDate && (!dl_ || dj>=dl_)){ st.autoDate=j.date; appliquerCours(j.cours,j.date,"auto"); }
+}).catch(()=>{}).finally(bandeau);
+(()=>{const v=dernierVendredi(); document.getElementById("dSeance").value=v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");})();
+renderPar(); render(); bandeau();
+</script>
+</body>
+</html>

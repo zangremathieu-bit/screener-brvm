@@ -1,0 +1,343 @@
+{
+ "date": "27/11/2026",
+ "source": "brvm.org",
+ "maj": "2026-11-30T14:46:41+00:00",
+ "cours": {
+  "ABJC": {
+   "c": 2400,
+   "v": 4331,
+   "veille": 2400,
+   "var": 0,
+   "nom": "SERVAIR ABIDJAN"
+  },
+  "BBGC": {
+   "c": 7600,
+   "v": 10928,
+   "veille": 7600,
+   "var": 0,
+   "nom": "BRIDGE BANK GROUP"
+  },
+  "BICB": {
+   "c": 7050,
+   "v": 1310,
+   "veille": 7050,
+   "var": 0,
+   "nom": "BIIC BÉNIN"
+  },
+  "BICC": {
+   "c": 28200,
+   "v": 818,
+   "veille": 28200,
+   "var": 0,
+   "nom": "BICI CI"
+  },
+  "BNBC": {
+   "c": 1645,
+   "v": 93,
+   "veille": 1645,
+   "var": 0,
+   "nom": "BERNABÉ CI"
+  },
+  "BOAB": {
+   "c": 8150,
+   "v": 1941,
+   "veille": 8150,
+   "var": 0,
+   "nom": "BOA BÉNIN"
+  },
+  "BOABF": {
+   "c": 7310,
+   "v": 5844,
+   "veille": 7310,
+   "var": 0,
+   "nom": "BOA BURKINA FASO"
+  },
+  "BOAC": {
+   "c": 10525,
+   "v": 8365,
+   "veille": 10525,
+   "var": 0,
+   "nom": "BOA CÔTE D'IVOIRE"
+  },
+  "BOAM": {
+   "c": 5205,
+   "v": 1381,
+   "veille": 5205,
+   "var": 0,
+   "nom": "BOA MALI"
+  },
+  "BOAN": {
+   "c": 4495,
+   "v": 3383,
+   "veille": 4495,
+   "var": 0,
+   "nom": "BOA NIGER"
+  },
+  "BOAS": {
+   "c": 7455,
+   "v": 5330,
+   "veille": 7455,
+   "var": 0,
+   "nom": "BOA SÉNÉGAL"
+  },
+  "CABC": {
+   "c": 2490,
+   "v": 475,
+   "veille": 2490,
+   "var": 0,
+   "nom": "SICABLE CI"
+  },
+  "CBIBF": {
+   "c": 24000,
+   "v": 1048,
+   "veille": 24000,
+   "var": 0,
+   "nom": "CORIS BANK INTERNATIONAL"
+  },
+  "CFAC": {
+   "c": 1100,
+   "v": 1991,
+   "veille": 1100,
+   "var": 0,
+   "nom": "CFAO MOTORS CI"
+  },
+  "CIEC": {
+   "c": 4230,
+   "v": 4895,
+   "veille": 4230,
+   "var": 0,
+   "nom": "CIE CI"
+  },
+  "ECOC": {
+   "c": 13900,
+   "v": 1916,
+   "veille": 13900,
+   "var": 0,
+   "nom": "ECOBANK CI"
+  },
+  "ETIT": {
+   "c": 50,
+   "v": 676857,
+   "veille": 50,
+   "var": 0,
+   "nom": "ECOBANK TRANSNATIONAL"
+  },
+  "FTSC": {
+   "c": 1370,
+   "v": 931,
+   "veille": 1370,
+   "var": 0,
+   "nom": "FILTISAC CI"
+  },
+  "LNBB": {
+   "c": 3890,
+   "v": 5452,
+   "veille": 3890,
+   "var": 0,
+   "nom": "LOTERIE NATIONALE DU BÉNIN"
+  },
+  "NEIC": {
+   "c": 1780,
+   "v": 253,
+   "veille": 1780,
+   "var": 0,
+   "nom": "NEI-CEDA CI"
+  },
+  "NSBC": {
+   "c": 15995,
+   "v": 2222,
+   "veille": 15995,
+   "var": 0,
+   "nom": "NSIA BANQUE CI"
+  },
+  "NTLC": {
+   "c": 11800,
+   "v": 643,
+   "veille": 11800,
+   "var": 0,
+   "nom": "NESTLÉ CI"
+  },
+  "ONTBF": {
+   "c": 2950,
+   "v": 4445,
+   "veille": 2950,
+   "var": 0,
+   "nom": "ONATEL BF"
+  },
+  "ORAC": {
+   "c": 17990,
+   "v": 921,
+   "veille": 17990,
+   "var": 0,
+   "nom": "ORANGE CI"
+  },
+  "ORGT": {
+   "c": 2310,
+   "v": 3083,
+   "veille": 2310,
+   "var": 0,
+   "nom": "ORAGROUP"
+  },
+  "PALC": {
+   "c": 7350,
+   "v": 1155,
+   "veille": 7350,
+   "var": 0,
+   "nom": "PALM CI"
+  },
+  "PRSC": {
+   "c": 3450,
+   "v": 1003,
+   "veille": 3450,
+   "var": 0,
+   "nom": "TRACTAFRIC MOTORS CI"
+  },
+  "SAFC": {
+   "c": 3115,
+   "v": 7485,
+   "veille": 3115,
+   "var": 0,
+   "nom": "SAFCA CI"
+  },
+  "SCRC": {
+   "c": 1420,
+   "v": 23019,
+   "veille": 1420,
+   "var": 0,
+   "nom": "SUCRIVOIRE CI"
+  },
+  "SDCC": {
+   "c": 10150,
+   "v": 924,
+   "veille": 10150,
+   "var": 0,
+   "nom": "SODECI CI"
+  },
+  "SDSC": {
+   "c": 2755,
+   "v": 12007,
+   "veille": 2755,
+   "var": 0,
+   "nom": "AGL CI"
+  },
+  "SEMC": {
+   "c": 1495,
+   "v": 0,
+   "veille": 1495,
+   "var": 0,
+   "nom": "EVIOSYS PACKAGING CI"
+  },
+  "SGBC": {
+   "c": 36200,
+   "v": 2039,
+   "veille": 36200,
+   "var": 0,
+   "nom": "SOCIÉTÉ GÉNÉRALE CI"
+  },
+  "SHEC": {
+   "c": 1780,
+   "v": 6635,
+   "veille": 1780,
+   "var": 0,
+   "nom": "VIVO ENERGY CI"
+  },
+  "SIBC": {
+   "c": 7115,
+   "v": 11064,
+   "veille": 7115,
+   "var": 0,
+   "nom": "SOCIÉTÉ IVOIRIENNE DE BANQUE"
+  },
+  "SICC": {
+   "c": 8400,
+   "v": 0,
+   "veille": 8400,
+   "var": 0,
+   "nom": "SICOR CI"
+  },
+  "SIVC": {
+   "c": 1365,
+   "v": 922,
+   "veille": 1365,
+   "var": 0,
+   "nom": "ERIUM CI"
+  },
+  "SLBC": {
+   "c": 35000,
+   "v": 218,
+   "veille": 35000,
+   "var": 0,
+   "nom": "SOLIBRA CI"
+  },
+  "SMBC": {
+   "c": 17320,
+   "v": 1212,
+   "veille": 17320,
+   "var": 0,
+   "nom": "SMB CI"
+  },
+  "SNTS": {
+   "c": 3575,
+   "v": 98876,
+   "veille": 3575,
+   "var": 0,
+   "nom": "SONATEL"
+  },
+  "SOGC": {
+   "c": 7230,
+   "v": 624,
+   "veille": 7230,
+   "var": 0,
+   "nom": "SOGB CI"
+  },
+  "SPHC": {
+   "c": 7600,
+   "v": 2111,
+   "veille": 7600,
+   "var": 0,
+   "nom": "SAPH CI"
+  },
+  "STAC": {
+   "c": 2390,
+   "v": 2927,
+   "veille": 2390,
+   "var": 0,
+   "nom": "SETAO CI"
+  },
+  "STBC": {
+   "c": 20000,
+   "v": 447,
+   "veille": 20000,
+   "var": 0,
+   "nom": "SITAB CI"
+  },
+  "TTLC": {
+   "c": 2900,
+   "v": 1443,
+   "veille": 2900,
+   "var": 0,
+   "nom": "TOTALENERGIES MARKETING CI"
+  },
+  "TTLS": {
+   "c": 3315,
+   "v": 4081,
+   "veille": 3315,
+   "var": 0,
+   "nom": "TOTALENERGIES MARKETING SN"
+  },
+  "UNLC": {
+   "c": 38850,
+   "v": 8,
+   "veille": 38850,
+   "var": 0,
+   "nom": "UNILEVER CI"
+  },
+  "UNXC": {
+   "c": 1700,
+   "v": 7679,
+   "veille": 1700,
+   "var": 0,
+   "nom": "UNIWAX CI"
+  }
+ }
+}
