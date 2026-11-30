@@ -46,6 +46,15 @@ input[type=search]{background:#fff;margin-bottom:8px}
 .etat.ok{background:#e8f5ec;border:1px solid #b7dfc4}.etat.todo{background:#fff6d6;border:1px solid #f0d77a}
 textarea{width:100%;min-height:120px;padding:8px;border:1px solid var(--line);border-radius:8px;font-family:monospace;font-size:12px}
 #msg{margin-top:8px;font-size:13px}
+.pos{border-left:5px solid var(--pri)}
+.pos .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.pos .t{font-size:16px;font-weight:700}.pos .s{color:var(--mute);font-size:12px}
+.verdict{font-weight:700;font-size:13px;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.v-plus{background:#e3f4e8;color:#14753a}.v-keep{background:#e7eef7;color:#1f4e78}.v-watch{background:#fff3d1;color:#8a6100}.v-alert{background:#fdecea;color:#b3261e}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:10px 0}
+.mini div{background:#f6f8fb;border-radius:8px;padding:8px}.mini .l{font-size:11px;color:var(--mute)}.mini .v{font-weight:700;margin-top:2px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.pos ul{margin:6px 0 0;padding-left:18px}.pos li{margin:3px 0}
 .savebar{position:fixed;left:0;right:0;bottom:0;background:#1c2430;color:#fff;padding:10px 14px;display:none;gap:10px;align-items:center;justify-content:space-between;z-index:20;box-shadow:0 -2px 10px rgba(0,0,0,.2)}
 .savebar.on{display:flex}.savebar .btn{background:var(--ok);font-size:15px;padding:10px 18px}.savebar .btn.sec{background:#3b4656;color:#fff}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;display:none;z-index:30}
@@ -60,8 +69,9 @@ footer{text-align:center;color:var(--mute);font-size:11px;padding:16px}
   <p id="sub">Classement multi-critères des actions – aide à la décision, pas un conseil en investissement</p>
 </header>
 <nav>
-  <button data-t="cls" class="on">Classement</button>
-  <button data-t="ptf">Portefeuille</button>
+  <button data-t="mes" class="on">Mes actions</button>
+  <button data-t="cls">Classement</button>
+  <button data-t="ptf">Portefeuille modèle</button>
   <button data-t="don">Données</button>
   <button data-t="par">Paramètres</button>
   <button data-t="aide">Aide</button>
@@ -69,7 +79,24 @@ footer{text-align:center;color:var(--mute);font-size:11px;padding:16px}
 <main>
 <div id="etat" class="etat"></div>
 
-<section id="cls" class="on">
+<section id="mes" class="on">
+  <div class="kpis" id="kpisM"></div>
+  <div id="cartesM"></div>
+  <div class="card"><h2>Ajouter ou modifier un achat</h2>
+    <p class="muted">Indiquez le <b>coût total frais inclus</b> figurant sur votre avis d'opéré. Pour un deuxième achat du même titre, ajoutez une nouvelle ligne : les quantités et les coûts sont cumulés.</p>
+    <div class="grid">
+      <div><label>Titre</label><select id="mSym"></select></div>
+      <div><label>Nombre d'actions</label><input type="number" id="mQte" min="1" step="1"></div>
+      <div><label>Coût total frais inclus (F)</label><input type="number" id="mCout" min="0" step="1"></div>
+      <div><label>Date d'achat</label><input type="date" id="mDate"></div>
+    </div>
+    <div class="btns"><button class="btn" id="bAjout">Ajouter l'achat</button><button class="btn save" data-save>ENREGISTRER</button></div>
+    <div class="tw" style="margin-top:12px"><table id="tAchats"></table></div>
+  </div>
+  <p class="muted">Les avis « Renforcer / Conserver / Surveiller » sont calculés à partir du score du screener, de la tendance du cours et de votre prix de revient. Ce sont des indications, pas des conseils en investissement.</p>
+</section>
+
+<section id="cls">
   <div class="kpis" id="kpis"></div>
   <div class="card"><h2>Titres éligibles, du meilleur au moins bon</h2>
     <div class="tw"><table id="tCls"></table></div></div>
@@ -127,6 +154,13 @@ footer{text-align:center;color:var(--mute);font-size:11px;padding:16px}
     <li><b>Liquidité</b> : cours × volume de la séance. Plus c'est haut, plus il est facile d'acheter et revendre.</li>
     <li><b>Momentum</b> : hausse depuis le 31/12 (si renseignée). Les titres en hausse ont tendance à continuer à court terme.</li>
   </ul>
+  <h2>Onglet « Mes actions »</h2>
+  <ul>
+    <li><b>Renforcer possible</b> : titre bien classé et cours proche ou en dessous de votre prix de revient.</li>
+    <li><b>Conserver</b> : titre correct, ou bon titre déjà monté au-dessus de votre prix d'achat ou après une forte hausse.</li>
+    <li><b>Surveiller</b> : titre mal classé ou exclu du screener : regardez ses derniers résultats avant de racheter.</li>
+    <li><b>Seuil de gain</b> : cours à dépasser pour revendre sans perte, frais d'achat et de vente compris.</li>
+  </ul>
   <h2>Routine du lundi matin</h2>
   <ol>
     <li>Ouvrez la page : les cours de vendredi sont chargés automatiquement (bandeau vert).</li>
@@ -162,7 +196,14 @@ let st = store.get() || {};
 let data = st.data || JSON.parse(JSON.stringify(DATA0));
 let par = Object.assign({}, PAR0, st.par || {});
 let dateD = st.date || DATE0;
-const save = () => store.set({data, par, date: dateD, autoDate: st.autoDate, source: st.source});
+const PTF0 = [
+  {s:"CBIBF", q:1, cout:25750, date:"2026-11-30", note:"Coût estimé (25 445 F + frais ≈1,2 %) : à corriger avec l'avis d'opéré"},
+  {s:"TTLC", q:2, cout:6073, date:"2026-11-30", note:""}
+];
+let achats = st.achats || JSON.parse(JSON.stringify(PTF0));
+let histLocal = st.hist || {};   // {date: {SYM: cours}}
+let histGit = {};                // depuis data/historique.csv
+const save = () => store.set({data, par, date: dateD, autoDate: st.autoDate, source: st.source, achats, hist: histLocal});
 let dirty = false;
 function markDirty(){ dirty = true; document.getElementById("saveBar").classList.add("on"); document.body.classList.add("dirty"); }
 function enregistrer(){
@@ -222,6 +263,7 @@ function portfolio(el){
 function render(){
   const {el, ex} = compute();
   const P = portfolio(el);
+  if (typeof renderMes==="function") renderMes({el,ex});
   document.getElementById("dt").textContent = dateD;
   document.getElementById("kpis").innerHTML =
     kpi("Titres éligibles", el.length+" / "+data.length) +
@@ -305,6 +347,128 @@ document.getElementById("bCsv").onclick=()=>{
   dl("classement_brvm.csv","﻿"+l.join("\n"),"text/csv");
 };
 
+
+// ---------- Mes actions
+function snapshot(){ if(!dateD) return; const m={}; data.forEach(r=>{ if(r.c>0) m[r.s]=r.c }); histLocal[dateD]=m; }
+function serie(sym){
+  const pts={};
+  for (const [d,m] of Object.entries(histGit)) if(m[sym]) pts[d]=m[sym];
+  for (const [d,m] of Object.entries(histLocal)) if(m[sym]) pts[d]=m[sym];
+  const r=data.find(x=>x.s===sym); if(r && dateD) pts[dateD]=r.c;
+  return Object.entries(pts).map(([d,c])=>({d,t:pDate(d),c})).filter(p=>p.t).sort((a,b)=>a.t-b.t);
+}
+function varDepuis(pts, jours){
+  if (pts.length<2) return null;
+  const last=pts[pts.length-1], lim=new Date(last.t); lim.setDate(lim.getDate()-jours);
+  let ref=null; for (const p of pts) if (p.t<=lim) ref=p;
+  if (!ref) ref = (jours>=14 && pts[0]!==last) ? pts[0] : null;
+  return ref ? {v:last.c/ref.c-1, depuis:ref.d} : null;
+}
+function spark(pts){
+  if (pts.length<2) return '<div class="muted">Historique en construction : la courbe apparaîtra après quelques semaines de mises à jour.</div>';
+  const w=300,h=50, xs=pts.map(p=>+p.t), ys=pts.map(p=>p.c), x0=Math.min(...xs),x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const X=x=> x1===x0?0:(x-x0)/(x1-x0)*(w-4)+2, Y=y=> y1===y0?h/2:h-2-(y-y0)/(y1-y0)*(h-4);
+  const col = ys[ys.length-1]>=ys[0] ? "#1a8f4a" : "#c0392b";
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:50px"><polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.map(p=>X(+p.t)+","+Y(p.c)).join(" ")}"/></svg>
+  <div class="muted" style="display:flex;justify-content:space-between"><span>${pts[0].d} : ${fmt(pts[0].c)}</span><span>${pts[pts.length-1].d} : ${fmt(pts[pts.length-1].c)}</span></div>`;
+}
+function positions(){
+  const m={};
+  achats.forEach(a=>{ if(!m[a.s]) m[a.s]={s:a.s,q:0,cout:0,dates:[],notes:[]}; m[a.s].q+=+a.q||0; m[a.s].cout+=+a.cout||0; m[a.s].dates.push(a.date); if(a.note) m[a.s].notes.push(a.note); });
+  return Object.values(m).filter(p=>p.q>0);
+}
+function analyse(p, cl){
+  const r = data.find(x=>x.s===p.s) || {};
+  const e = cl.el.find(x=>x.s===p.s), ex = cl.ex.find(x=>x.s===p.s);
+  const pru = p.cout/p.q, cours = r.c||0, valeur = cours*p.q;
+  const valeurNette = valeur*(1-par.frais);           // si vente aujourd'hui
+  const pv = valeurNette - p.cout, pvp = p.cout? pv/p.cout : 0;
+  const pmort = pru/(1-par.frais);                    // cours à dépasser pour être gagnant
+  const div = (r.d||0)*p.q, rdtCout = p.cout? div/p.cout : 0;
+  const pts = serie(p.s), v1 = varDepuis(pts,6), v4 = varDepuis(pts,27);
+  const nEl = cl.el.length;
+  const raisons=[]; let verdict, cls;
+  // tendance
+  let tend = "Historique insuffisant";
+  const tv = v4 || v1;
+  if (tv){ tend = tv.v>0.03 ? "Hausse" : tv.v<-0.03 ? "Baisse" : "Stable"; }
+  if (cours && r.v!=null && pts.length) {}
+  // verdict
+  if (ex){
+    verdict="Surveiller"; cls="v-alert";
+    raisons.push(`Exclu du classement : ${ex.motif.toLowerCase()}.`);
+  } else if (e){
+    const rang=e.rang, tiers=nEl/3;
+    raisons.push(`Rang <b>${rang}/${nEl}</b> au screener (score ${fmt(e.score,2)}) : ${rang<=par.n?"parmi les meilleurs":rang<=tiers?"premier tiers":rang<=2*tiers?"milieu de classement":"dernier tiers"}.`);
+    if (rang<=Math.max(par.n,Math.ceil(tiers)) && cours<=pru*1.05){ verdict="Renforcer possible"; cls="v-plus"; }
+    else if (rang<=2*tiers){ verdict="Conserver"; cls="v-keep"; }
+    else { verdict="Surveiller"; cls="v-watch"; }
+    if (verdict==="Renforcer possible" && tv && tv.v>0.15){ verdict="Conserver"; cls="v-keep"; raisons.push("Forte hausse récente : mieux vaut attendre une correction avant de racheter."); }
+    if (cls!=="v-plus" && rang<=Math.ceil(tiers) && cours>pru*1.05) raisons.push(`Bon titre, mais le cours (${fmt(cours)}) est déjà au-dessus de votre prix de revient (${fmt(pru)}) : renforcer augmenterait votre coût moyen.`);
+  } else { verdict="Données manquantes"; cls="v-watch"; raisons.push("Titre absent des données : vérifiez le symbole."); }
+  // tendance raisons
+  if (tv) raisons.push(`Tendance : <b>${tend.toLowerCase()}</b> (${tv.v>=0?"+":""}${pct(tv.v)} depuis le ${tv.depuis}).`);
+  else raisons.push("Tendance : pas encore assez d'historique (il se construit chaque lundi).");
+  if (tv && tv.v<-0.10 && e && e.rang<=2*nEl/3) raisons.push("Baisse marquée alors que les fondamentaux restent corrects : le prix devient plus intéressant, à confirmer par les résultats de la société.");
+  // seuils BRVM
+  const rr=data.find(x=>x.s===p.s);
+  // rendement
+  if (r.d) raisons.push(`Dividende attendu ≈ <b>${fmt(div)} F/an</b>, soit ${pct(rdtCout)} de votre coût (dernier dividende versé : ${fmt(r.d,0)} F/action).`);
+  if (e && e.per) raisons.push(`PER ${fmt(e.per,1)} : ${e.per<10?"action bon marché":e.per<=15?"valorisation raisonnable":"action plutôt chère par rapport à ses bénéfices"}.`);
+  raisons.push(pv>=0 ? `En plus-value nette (frais de vente compris) de ${fmt(pv)} F.` : `Pour être gagnant à la revente, le cours doit dépasser ≈ <b>${fmt(pmort)} F</b> (frais compris).`);
+  return {r,e,pru,cours,valeur,valeurNette,pv,pvp,pmort,div,rdtCout,pts,v1,v4,tend,verdict,cls,raisons};
+}
+function renderMes(cl){
+  const pos=positions(), A=pos.map(p=>({p,a:analyse(p,cl)}));
+  const tc=A.reduce((s,x)=>s+x.p.cout,0), tv=A.reduce((s,x)=>s+x.a.valeurNette,0), td=A.reduce((s,x)=>s+x.a.div,0);
+  document.getElementById("kpisM").innerHTML =
+    kpi("Investi (frais inclus)", fmt(tc)+" F") + kpi("Valeur nette de revente", fmt(tv)+" F") +
+    kpi("Plus/moins-value", `<span class="${tv-tc>=0?"up":"down"}">${tv-tc>=0?"+":""}${fmt(tv-tc)} F (${pct(tc?(tv-tc)/tc:0)})</span>`) +
+    kpi("Dividendes / an", fmt(td)+" F");
+  document.getElementById("cartesM").innerHTML = A.length ? A.map(({p,a})=>`
+   <div class="card pos">
+    <div class="hd"><div><div class="t">${esc(p.s)} · ${esc(a.r.n||"")}</div><div class="s">${p.q} action${p.q>1?"s":""} · prix de revient ${fmt(a.pru)} F · cours ${fmt(a.cours)} F (${dateD})</div></div>
+      <span class="verdict ${a.cls}">${a.verdict}</span></div>
+    <div class="mini">
+      <div><div class="l">Valeur actuelle</div><div class="v">${fmt(a.valeur)} F</div></div>
+      <div><div class="l">+/- value nette</div><div class="v ${a.pv>=0?"up":"down"}">${a.pv>=0?"+":""}${fmt(a.pv)} F</div></div>
+      <div><div class="l">Sur 1 semaine</div><div class="v ${a.v1&&a.v1.v<0?"down":"up"}">${a.v1?(a.v1.v>=0?"+":"")+pct(a.v1.v):"—"}</div></div>
+      <div><div class="l">Sur 4 semaines</div><div class="v ${a.v4&&a.v4.v<0?"down":"up"}">${a.v4?(a.v4.v>=0?"+":"")+pct(a.v4.v):"—"}</div></div>
+      <div><div class="l">Seuil de gain</div><div class="v">${fmt(a.pmort)} F</div></div>
+    </div>
+    ${spark(a.pts)}
+    <ul>${a.raisons.map(x=>"<li>"+x+"</li>").join("")}</ul>
+    ${p.notes.length?`<p class="muted">⚠ ${p.notes.map(esc).join(" · ")}</p>`:""}
+   </div>`).join("") : '<div class="card"><p class="muted">Aucune action enregistrée. Ajoutez vos achats ci-dessous.</p></div>';
+  // tableau des achats
+  document.getElementById("tAchats").innerHTML = "<tr><th>Titre</th><th class=n>Qté</th><th class=n>Coût frais inclus</th><th>Date</th><th></th></tr>" +
+    achats.map((a,i)=>`<tr><td>${esc(a.s)}</td><td class=n><input type=number data-a=${i} data-k=q value="${a.q}" style="width:60px"></td>
+      <td class=n><input type=number data-a=${i} data-k=cout value="${a.cout}" style="width:100px"></td>
+      <td><input type=date data-a=${i} data-k=date value="${a.date||""}" style="width:140px"></td>
+      <td><button class="btn sec" data-del=${i} style="padding:5px 9px">Supprimer</button></td></tr>`).join("");
+  const sel=document.getElementById("mSym");
+  if (sel.options.length!==data.length) sel.innerHTML=data.slice().sort((x,y)=>x.s.localeCompare(y.s)).map(r=>`<option value="${esc(r.s)}">${esc(r.s)} – ${esc(r.n)}</option>`).join("");
+}
+document.getElementById("bAjout").onclick=()=>{
+  const s=document.getElementById("mSym").value, q=num(document.getElementById("mQte").value), c=num(document.getElementById("mCout").value), d=document.getElementById("mDate").value;
+  if(!s||!(q>0)||!(c>0)) return alert("Indiquez le titre, le nombre d'actions et le coût total.");
+  achats.push({s,q,cout:c,date:d||"",note:""}); ["mQte","mCout"].forEach(id=>document.getElementById(id).value="");
+  markDirty(); render();
+};
+document.getElementById("tAchats").addEventListener("change",e=>{
+  const t=e.target, i=t.dataset.a; if(i==null) return;
+  const k=t.dataset.k; achats[+i][k]= k==="date"? t.value : num(t.value);
+  if(k==="cout") achats[+i].note=""; markDirty(); render();
+});
+document.getElementById("tAchats").addEventListener("click",e=>{
+  const i=e.target.dataset.del; if(i==null) return;
+  if(confirm("Supprimer cet achat ?")){ achats.splice(+i,1); markDirty(); render(); }
+});
+fetch("data/historique.csv",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(txt=>{
+  txt.split(/\r?\n/).slice(1).forEach(l=>{ const [d,s,c]=l.split(";"); if(d&&s&&+c>0){ (histGit[d]=histGit[d]||{})[s]=+c; } });
+  render();
+}).catch(()=>{});
+
 // ---------- Mise à jour des cours (auto + manuelle)
 const pDate = s => { if(!s) return null; const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return new Date(+m[3],m[2]-1,+m[1]);
   const i=String(s).match(/(\d{4})-(\d{2})-(\d{2})/); return i? new Date(+i[1],i[2]-1,+i[3]) : null };
@@ -318,7 +482,7 @@ function appliquerCours(map, date, source){
     if (r){ if(o.c>0){r.c=o.c; maj++} if(o.v!=null && !isNaN(o.v)) r.v=o.v; }
     else if (o.c>0){ data.push({s:sym,n:o.nom||sym,p:"",sec:"",c:o.c,v:o.v||0,d:null,per:null,x:false,note:"Nouveau titre : compléter dividende et PER",ref:null}); nouveaux.push(sym); }
   }
-  if (date) dateD = date; st.source = source; if (source==="auto" && !dirty) save(); else markDirty(); render();
+  if (date) dateD = date; st.source = source; snapshot(); if (source==="auto" && !dirty) save(); else markDirty(); render();
   return {maj, nouveaux};
 }
 
