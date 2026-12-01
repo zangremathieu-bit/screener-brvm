@@ -345,7 +345,9 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 });
 document.getElementById("tDon").addEventListener("change",e=>{
   const t=e.target, i=+t.dataset.i, k=t.dataset.k; if(isNaN(i)) return;
+  const old=data[i].c;
   data[i][k] = k==="x" ? t.checked : num(t.value);
+  if (k==="c" && old>0 && data[i].c>0 && data[i].per>0){ data[i].per=Math.round(data[i].per*data[i].c/old*100)/100; renderData(); }
   if ((k==="c"||k==="v") && typeof dateSaisie==="function" && dateSaisie()){ dateD=dateSaisie(); st.source="manuel"; }
   markDirty(); const {el,ex}=compute(); render();
 });
@@ -614,7 +616,7 @@ function appliquerCours(map, date, source){
   let maj=0; const nouveaux=[];
   for (const [sym,o] of Object.entries(map)){
     const r = data.find(x=>x.s===sym);
-    if (r){ if(o.c>0){r.c=o.c; maj++} if(o.v!=null && !isNaN(o.v)) r.v=o.v; }
+    if (r){ if(o.c>0){ if(r.per>0 && r.c>0) r.per=Math.round(r.per*o.c/r.c*100)/100; r.c=o.c; maj++} if(o.v!=null && !isNaN(o.v)) r.v=o.v; }
     else if (o.c>0){ data.push({s:sym,n:o.nom||sym,p:"",sec:"",c:o.c,v:o.v||0,d:null,per:null,x:false,note:"Nouveau titre : compléter dividende et PER",ref:null}); nouveaux.push(sym); }
   }
   if (date) dateD = date; st.source = source; snapshot(); if (source==="auto" && !dirty) save(); else markDirty(); render();
