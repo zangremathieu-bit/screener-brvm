@@ -1,223 +1,223 @@
 {
- "date": "30/11/2026",
+ "date": "07/12/2026",
  "source": "brvm.org",
- "maj": "2026-11-30T15:00:05+00:00",
+ "maj": "2026-12-07T18:43:49+00:00",
  "cours": {
   "ABJC": {
-   "c": 2545,
-   "v": 491,
-   "veille": 2500,
-   "var": 6.04,
+   "c": 2550,
+   "v": 354,
+   "veille": 2550,
+   "var": 0,
    "nom": "SERVAIR ABIDJAN COTE D'IVOIRE"
   },
   "BBGC": {
-   "c": 7855,
-   "v": 5158,
-   "veille": 7855,
-   "var": 3.36,
+   "c": 8290,
+   "v": 2248,
+   "veille": 8200,
+   "var": -1.31,
    "nom": "BRIDGE BANK GROUP COTE D'IVOIRE"
   },
   "BICB": {
-   "c": 7055,
-   "v": 1394,
-   "veille": 7055,
-   "var": 0.07,
+   "c": 7600,
+   "v": 2737,
+   "veille": 7600,
+   "var": -1.3,
    "nom": "BANQUE INTERNATIONALE POUR L’INDUSTRIE ET LE COMMERCE DU BENIN"
   },
   "BICC": {
-   "c": 28000,
-   "v": 618,
-   "veille": 28200,
-   "var": -0.71,
+   "c": 30000,
+   "v": 83,
+   "veille": 30000,
+   "var": -2.9,
    "nom": "BICI COTE D'IVOIRE"
   },
   "BNBC": {
-   "c": 1700,
-   "v": 1111,
-   "veille": 1700,
-   "var": 3.34,
+   "c": 1760,
+   "v": 351,
+   "veille": 1740,
+   "var": -6.38,
    "nom": "BERNABE COTE D'IVOIRE"
   },
   "BOAB": {
-   "c": 8170,
-   "v": 5153,
-   "veille": 8150,
-   "var": 0.25,
+   "c": 8280,
+   "v": 1938,
+   "veille": 8280,
+   "var": -2.59,
    "nom": "BANK OF AFRICA BENIN"
   },
   "BOABF": {
-   "c": 7295,
-   "v": 2396,
-   "veille": 7200,
-   "var": -0.21,
+   "c": 7700,
+   "v": 3310,
+   "veille": 7700,
+   "var": -1.28,
    "nom": "BANK OF AFRICA BURKINA FASO"
   },
   "BOAC": {
-   "c": 10500,
-   "v": 13387,
-   "veille": 10700,
-   "var": -0.24,
+   "c": 11650,
+   "v": 2370,
+   "veille": 11660,
+   "var": -0.09,
    "nom": "BANK OF AFRICA COTE D'IVOIRE"
   },
   "BOAM": {
-   "c": 5500,
-   "v": 4753,
-   "veille": 5500,
-   "var": 5.67,
+   "c": 5390,
+   "v": 3028,
+   "veille": 5300,
+   "var": -2.71,
    "nom": "BANK OF AFRICA MALI"
   },
   "BOAN": {
-   "c": 4480,
-   "v": 1338,
-   "veille": 4485,
-   "var": -0.33,
+   "c": 4440,
+   "v": 2884,
+   "veille": 4445,
+   "var": 0.91,
    "nom": "BANK OF AFRICA NIGER"
   },
   "BOAS": {
-   "c": 7500,
-   "v": 3071,
-   "veille": 7410,
-   "var": 0.6,
+   "c": 8000,
+   "v": 3389,
+   "veille": 7995,
+   "var": 1.27,
    "nom": "BANK OF AFRICA SENEGAL"
   },
   "CABC": {
    "c": 2500,
-   "v": 368,
-   "veille": 2500,
-   "var": 0.4,
+   "v": 2201,
+   "veille": 2520,
+   "var": -0.79,
    "nom": "SICABLE COTE D'IVOIRE"
   },
   "CBIBF": {
-   "c": 25800,
-   "v": 627,
-   "veille": 25445,
-   "var": 7.5,
+   "c": 30000,
+   "v": 690,
+   "veille": 30500,
+   "var": 0.32,
    "nom": "CORIS BANK INTERNATIONAL BURKINA FASO"
   },
   "CFAC": {
-   "c": 1160,
-   "v": 779,
-   "veille": 1160,
-   "var": 5.45,
+   "c": 1250,
+   "v": 558,
+   "veille": 1230,
+   "var": 4.6,
    "nom": "CFAO MOTORS COTE D'IVOIRE"
   },
   "CIEC": {
-   "c": 4250,
-   "v": 2628,
-   "veille": 4230,
-   "var": 0.47,
+   "c": 4505,
+   "v": 5487,
+   "veille": 4505,
+   "var": -3.12,
    "nom": "CIE COTE D'IVOIRE"
   },
   "ECOC": {
    "c": 13700,
-   "v": 1698,
+   "v": 3729,
    "veille": 13700,
-   "var": -1.44,
+   "var": 0,
    "nom": "ECOBANK COTE D'IVOIRE"
   },
   "ETIT": {
-   "c": 50,
-   "v": 482172,
+   "c": 49,
+   "v": 546386,
    "veille": 50,
-   "var": 0,
+   "var": -2,
    "nom": "Ecobank Transnational Incorporated TOGO"
   },
   "FTSC": {
-   "c": 1350,
-   "v": 4477,
-   "veille": 1350,
-   "var": -1.46,
+   "c": 1500,
+   "v": 1857,
+   "veille": 1500,
+   "var": 4.9,
    "nom": "FILTISAC COTE D'IVOIRE"
   },
   "LNBB": {
-   "c": 3845,
-   "v": 567,
-   "veille": 3845,
-   "var": -1.16,
+   "c": 3795,
+   "v": 186,
+   "veille": 3800,
+   "var": -0.13,
    "nom": "LOTERIE NATIONALE DU BENIN"
   },
   "NEIC": {
-   "c": 1665,
-   "v": 498,
-   "veille": 1665,
-   "var": -6.46,
+   "c": 1600,
+   "v": 443,
+   "veille": 1595,
+   "var": 0,
    "nom": "NEI-CEDA COTE D'IVOIRE"
   },
   "NSBC": {
-   "c": 15000,
-   "v": 5199,
-   "veille": 15000,
-   "var": -6.22,
+   "c": 16700,
+   "v": 1200,
+   "veille": 17000,
+   "var": 1.06,
    "nom": "NSIA BANQUE COTE D'IVOIRE"
   },
   "NTLC": {
-   "c": 11850,
-   "v": 287,
-   "veille": 11800,
-   "var": 0.42,
+   "c": 12500,
+   "v": 410,
+   "veille": 12500,
+   "var": 0,
    "nom": "NESTLE COTE D'IVOIRE"
   },
   "ONTBF": {
-   "c": 2800,
-   "v": 49342,
-   "veille": 2800,
-   "var": -5.08,
+   "c": 2885,
+   "v": 2166,
+   "veille": 2890,
+   "var": 0.17,
    "nom": "ONATEL BURKINA FASO"
   },
   "ORAC": {
-   "c": 18300,
-   "v": 3039,
-   "veille": 18500,
-   "var": 1.72,
+   "c": 19600,
+   "v": 1079,
+   "veille": 19505,
+   "var": 1.29,
    "nom": "ORANGE COTE D'IVOIRE"
   },
   "ORGT": {
-   "c": 2315,
-   "v": 868,
-   "veille": 2310,
-   "var": 0.22,
+   "c": 2665,
+   "v": 2969,
+   "veille": 2650,
+   "var": 7.46,
    "nom": "ORAGROUP TOGO"
   },
   "PALC": {
-   "c": 7310,
-   "v": 652,
-   "veille": 7350,
-   "var": -0.54,
+   "c": 7500,
+   "v": 453,
+   "veille": 7600,
+   "var": 1.35,
    "nom": "PALM COTE D'IVOIRE"
   },
   "PRSC": {
-   "c": 3500,
-   "v": 216,
-   "veille": 3500,
-   "var": 1.45,
+   "c": 3945,
+   "v": 226,
+   "veille": 3950,
+   "var": 3.82,
    "nom": "TRACTAFRIC MOTORS COTE D'IVOIRE"
   },
   "SAFC": {
-   "c": 3300,
-   "v": 1738,
-   "veille": 3300,
-   "var": 5.94,
+   "c": 3445,
+   "v": 1912,
+   "veille": 3400,
+   "var": -2.96,
    "nom": "SAFCA COTE D'IVOIRE"
   },
   "SCRC": {
-   "c": 1390,
-   "v": 17082,
-   "veille": 1375,
-   "var": -2.11,
+   "c": 1350,
+   "v": 6431,
+   "veille": 1350,
+   "var": -2.88,
    "nom": "SUCRIVOIRE COTE D'IVOIRE"
   },
   "SDCC": {
-   "c": 10005,
-   "v": 645,
-   "veille": 10150,
-   "var": -1.43,
+   "c": 10395,
+   "v": 433,
+   "veille": 10450,
+   "var": -0.53,
    "nom": "SODE COTE D'IVOIRE"
   },
   "SDSC": {
-   "c": 2725,
-   "v": 2207,
-   "veille": 2725,
-   "var": -1.09,
+   "c": 2350,
+   "v": 5859,
+   "veille": 2350,
+   "var": -4.08,
    "nom": "AFRICA GLOBAL LOGISTICS COTE D'IVOIRE"
   },
   "SEMC": {
@@ -228,24 +228,24 @@
    "nom": "EVIOSYS PACKAGING SIEM COTE D'IVOIRE"
   },
   "SGBC": {
-   "c": 36000,
-   "v": 3515,
-   "veille": 36200,
-   "var": -0.55,
+   "c": 37075,
+   "v": 3020,
+   "veille": 37370,
+   "var": -0.79,
    "nom": "SOCIETE GENERALE COTE D'IVOIRE"
   },
   "SHEC": {
-   "c": 1750,
-   "v": 2203,
-   "veille": 1750,
-   "var": -1.69,
+   "c": 1990,
+   "v": 539,
+   "veille": 2000,
+   "var": -0.5,
    "nom": "VIVO ENERGY COTE D'IVOIRE"
   },
   "SIBC": {
-   "c": 7200,
-   "v": 5072,
-   "veille": 7200,
-   "var": 1.19,
+   "c": 7500,
+   "v": 3440,
+   "veille": 7600,
+   "var": -0.66,
    "nom": "SOCIETE IVOIRIENNE DE BANQUE COTE D'IVOIRE"
   },
   "SICC": {
@@ -256,87 +256,87 @@
    "nom": "SICOR COTE D'IVOIRE"
   },
   "SIVC": {
-   "c": 1265,
-   "v": 2423,
-   "veille": 1265,
-   "var": -7.33,
+   "c": 1500,
+   "v": 627,
+   "veille": 1490,
+   "var": 0.67,
    "nom": "ERIUM COTE D’IVOIRE"
   },
   "SLBC": {
-   "c": 34500,
-   "v": 409,
-   "veille": 34990,
-   "var": -1.43,
+   "c": 36525,
+   "v": 524,
+   "veille": 36515,
+   "var": -2.86,
    "nom": "SOLIBRA COTE D'IVOIRE"
   },
   "SMBC": {
-   "c": 16555,
-   "v": 402,
-   "veille": 16555,
-   "var": -4.42,
+   "c": 18000,
+   "v": 352,
+   "veille": 18000,
+   "var": 2.86,
    "nom": "SMB COTE D'IVOIRE"
   },
   "SNTS": {
-   "c": 3600,
-   "v": 112228,
-   "veille": 3600,
-   "var": 0.7,
+   "c": 4000,
+   "v": 73053,
+   "veille": 4000,
+   "var": -2.44,
    "nom": "SONATEL SENEGAL"
   },
   "SOGC": {
-   "c": 7150,
-   "v": 2113,
-   "veille": 7200,
-   "var": -1.11,
+   "c": 7355,
+   "v": 841,
+   "veille": 7355,
+   "var": 0.07,
    "nom": "SOGB COTE D'IVOIRE"
   },
   "SPHC": {
-   "c": 7505,
-   "v": 1892,
+   "c": 7650,
+   "v": 859,
    "veille": 7505,
-   "var": -1.25,
+   "var": -1.54,
    "nom": "SAPH COTE D'IVOIRE"
   },
   "STAC": {
-   "c": 2350,
-   "v": 917,
-   "veille": 2350,
-   "var": -1.67,
+   "c": 2150,
+   "v": 5501,
+   "veille": 2150,
+   "var": -2.27,
    "nom": "SETAO COTE D'IVOIRE"
   },
   "STBC": {
-   "c": 20200,
-   "v": 235,
-   "veille": 20000,
-   "var": 1,
+   "c": 20800,
+   "v": 3856,
+   "veille": 21000,
+   "var": 1.46,
    "nom": "SITAB COTE D'IVOIRE"
   },
   "TTLC": {
-   "c": 2960,
-   "v": 1431,
-   "veille": 2940,
-   "var": 2.07,
+   "c": 2850,
+   "v": 1897,
+   "veille": 2830,
+   "var": -1.72,
    "nom": "TOTALENERGIES MARKETING COTE D'IVOIRE"
   },
   "TTLS": {
-   "c": 3445,
-   "v": 1111,
-   "veille": 3445,
-   "var": 3.92,
+   "c": 3550,
+   "v": 28658,
+   "veille": 3505,
+   "var": 0,
    "nom": "TOTALENERGIES MARKETING SENEGAL"
   },
   "UNLC": {
-   "c": 38850,
-   "v": 0,
-   "veille": 38850,
-   "var": 0,
+   "c": 43000,
+   "v": 6,
+   "veille": 43000,
+   "var": 7.5,
    "nom": "UNILEVER COTE D'IVOIRE"
   },
   "UNXC": {
-   "c": 1690,
-   "v": 3238,
-   "veille": 1685,
-   "var": -0.59,
+   "c": 1830,
+   "v": 979,
+   "veille": 1805,
+   "var": -0.81,
    "nom": "UNIWAX COTE D'IVOIRE"
   }
  }
